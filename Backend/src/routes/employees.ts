@@ -2,8 +2,6 @@ import { Router } from "express";
 import { requireRole } from "../middleware/role.js";
 import { auth } from "../middleware/auth.js";
 import prisma from "../db";
-import { requireAuth } from "../middleware/requireAuth.js";
-import { kcAssignRealmRole, kcCreateUser } from "../auth/kc-users.js";
 import {
   startOfWeek,
   endOfWeek,
@@ -90,52 +88,59 @@ router.get(
   }
 );
 
-router.post("/create", requireAuth, async (req, res) => {
-  try {
-    const { email, name, roleTitle, department, role } = req.body;
+router.post(
+  "/create",
+  auth,
+  requireRole("MANAGER", "PROJECT_MANAGER"),
+  async (req, res) => {
+    try {
+      const { email, password, name, roleTitle, department } = req.body;
 
-    // 1️⃣ Create user in Keycloak
-    const kcUser = await kcCreateUser({
-      email,
-      firstName: name,
-      tempPassword: "Temp@123",
-    });
-    await kcAssignRealmRole(kcUser.id, role);
+      if (!email || !password || !name) {
+        return res.status(400).json({ error: "email, password, name required" });
+      }
 
-    // 2️⃣ Store in Prisma
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: "",
-        role,
-      },
-    });
+      const managerId = req.user!.id;
 
-    await prisma.employee.create({
-      data: {
-        userId: user.id,
-        name,
-        roleTitle,
-        department,
-      },
-    });
+      if (!managerId) {
+        return res.status(400).json({ error: "Manager ID not found" });
+      }
 
-    // 3️⃣ Link with ExternalIdentity
-    await prisma.externalIdentity.create({
-      data: {
-        provider: "keycloak",
-        subject: kcUser.id,
-        email,
-        userId: user.id,
-      },
-    });
+      // Hash password
+      const bcrypt = await import("bcrypt");
+      const hash = await bcrypt.hash(
+        password,
+        Number(process.env.BCRYPT_ROUNDS) || 10
+      );
 
-    res.json({ success: true, message: "Employee created in Keycloak + DB" });
-  } catch (e: any) {
-    console.error(e);
-    res.status(500).json({ error: e.message });
+      // Create user in database
+      const user = await prisma.user.create({
+        data: { email, password: hash, role: "OPERATOR" },
+      });
+
+      // Create employee profile
+      const employee = await prisma.employee.create({
+        data: {
+          userId: user.id,
+          name,
+          roleTitle: roleTitle ?? "Operator",
+          department,
+          managerId,
+        },
+      });
+
+      res.status(201).json({
+        success: true,
+        message: "Employee created successfully",
+        employee,
+        user: { id: user.id, email: user.email, role: user.role },
+      });
+    } catch (e: any) {
+      console.error(e);
+      res.status(500).json({ error: e.message });
+    }
   }
-});
+);
 
 // GET dashboard metrics
 router.get(

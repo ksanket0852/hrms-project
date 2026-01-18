@@ -8,6 +8,7 @@ import employeeRoutes from './routes/employees';
 import taskRoutes from './routes/tasks';
 import CommnetRoutes from "./routes/Comment";
 import ProjectManagerRoutes from "./routes/ProjectManager";
+import reminderRoutes from "./routes/reminders";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -16,7 +17,7 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: ["http://localhost:8080","https://flowbit.dotspeaks.com","http://194.163.139.103:4001", "http://localhost:5000", "http://localhost:8082"], // your frontend origin
+    origin: ["http://localhost:8080", "https://flowbit.dotspeaks.com", "http://194.163.139.103:4001", "http://localhost:5000", "http://localhost:8082"], // your frontend origin
     credentials: true, // ✅ allows cookies
   })
 );
@@ -38,7 +39,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use("/api/comments", CommnetRoutes);
-app.use("/api/projectManager", ProjectManagerRoutes)
+app.use("/api/projectManager", ProjectManagerRoutes);
+app.use("/api/reminders", reminderRoutes);
 
 const PORT = Number(process.env.PORT) || 4000;
 app.listen(PORT, () => console.log(`API listening on :${PORT}`));

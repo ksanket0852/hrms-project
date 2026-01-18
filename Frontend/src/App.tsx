@@ -17,6 +17,7 @@ import HrmManagerDashboard from "./pages/ProjectManager/hrmDashboardManager";
 import MainDashboard from "./pages/MainManager/mainDashboard";
 import { AuthProvider } from "./pages/AuthContext";
 import AssignmentDashboard from "./pages/MainManager/EmployeeAssignment";
+import DeadlinePopup from "./components/DeadlinePopup";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <DeadlinePopup />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />

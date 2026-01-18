@@ -6,10 +6,13 @@ export function auth(req: Request, res: Response, next: NextFunction) {
   if (!header?.startsWith("Bearer ")) return res.status(401).json({ error: "No token" });
   const token = header.slice(7);
   try {
+    if (!process.env.JWT_SECRET) console.error("FATAL: JWT_SECRET is missing in env!");
+    // console.log("Verifying token with secret length:", process.env.JWT_SECRET?.length);
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as Express.UserJWTPayload;
     req.user = decoded;
     next();
-  } catch {
+  } catch (err) {
+    console.error("Auth Token Verification Failed:", err);
     res.status(401).json({ error: "Invalid token" });
   }
 }
