@@ -20,11 +20,9 @@ app.use(
     origin: [
       "http://localhost:8080",
       "http://localhost:8081",
-      "https://flowbit.dotspeaks.com",
-      "http://194.163.139.103:4001",
-      "http://localhost:5000",
       "http://localhost:8082",
-      "https://hrmspro-frontend-lzx5t3dfx-ksanket0852s-projects.vercel.app"
+      "http://localhost:5173",
+      "http://localhost:3000",
     ], // your frontend origin
     credentials: true, // ✅ allows cookies
   })
