@@ -61,6 +61,21 @@ router.post("/dev-login", async (req, res) => {
       { expiresIn: "7d" }
     );
 
+    // Set dummy Keycloak cookies for development
+    res.cookie("keycloak_token", "dev-token", {
+      httpOnly: true,
+      secure: false, // development: no https
+      sameSite: "lax",
+      maxAge: 3600000,
+    });
+
+    res.cookie("keycloak_refresh_token", "dev-refresh-token", {
+      httpOnly: true,
+      secure: false, // development: no https
+      sameSite: "lax",
+      maxAge: 3600000,
+    });
+
     res.json({
       token: appToken,
       role: user.role,
@@ -295,7 +310,9 @@ router.get("/me", auth, async (req, res) => {
       email: user.email,
       role: user.role,
     });
-  } catch (error) { }
+  } catch (error) {
+    res.status(500).json({ error: "Failed to get user info" });
+  }
 });
 
 router.get("/go-to-hrm", ensureFreshKeycloakToken, async (req, res) => {

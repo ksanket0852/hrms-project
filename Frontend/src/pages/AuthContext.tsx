@@ -39,7 +39,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           { headers: { Authorization: `Bearer ${token}` }, withCredentials: true }
         );
         console.log("res: ", res.data)
-        setUser(res.data);
+        setUser({
+          ...res.data,
+          role: res.data.role?.toLowerCase()
+        });
       } catch (error) {
         console.error("Auth check failed:", error);
         localStorage.removeItem("token");

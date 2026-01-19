@@ -30,7 +30,7 @@ export const useReminders = () => {
             }
 
             setIsLoading(true);
-            const response = await axios.get("http://localhost:4000/api/reminders", {
+            const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/reminders`, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true // Important for cookies
             });
@@ -59,7 +59,7 @@ export const useReminders = () => {
     const dismissReminder = async (taskId: string) => {
         try {
             const token = localStorage.getItem("token");
-            await axios.post("http://localhost:4000/api/reminders/dismiss", { taskId }, {
+            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/reminders/dismiss`, { taskId }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
@@ -73,7 +73,7 @@ export const useReminders = () => {
     const snoozeReminder = async (taskId: string, hours: number) => {
         try {
             const token = localStorage.getItem("token");
-            await axios.post("http://localhost:4000/api/reminders/snooze", { taskId, snoozeHours: hours }, {
+            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/reminders/snooze`, { taskId, snoozeHours: hours }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });

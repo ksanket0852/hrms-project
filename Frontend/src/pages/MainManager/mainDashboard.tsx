@@ -149,12 +149,18 @@ export default function ManagerDashboard() {
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       try {
+        console.log("Fetching Main Dashboard from:", `${API_BASE_URL}/employees/dashboard`);
         const res = await fetch(`${API_BASE_URL}/employees/dashboard`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         });
-        if (!res.ok) throw new Error("Failed to fetch dashboard data");
+        console.log("Main Dashboard Response Status:", res.status);
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Main Dashboard Fetch Failed:", errorText);
+          throw new Error("Failed to fetch dashboard data");
+        }
         const data = await res.json();
 
         // Add dummy data structure if data is missing, just for rendering demo
@@ -242,7 +248,7 @@ export default function ManagerDashboard() {
                 "We're having trouble loading the dashboard data right now. Please try refreshing the page."
               }
             </CardDescription>{" "}
-             
+
             <Button
               onClick={() => window.location.reload()}
               className="gap-2 bg-[#0000cc] hover:bg-[#0000cc]/90 text-white rounded-lg shadow-md"

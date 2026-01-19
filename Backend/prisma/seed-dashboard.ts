@@ -67,22 +67,27 @@ async function main() {
 
     // Create tasks with various statuses
     const taskData = [
-        { title: "Design new landing page", status: TaskStatus.DONE, priority: TaskPriority.HIGH, assignee: 0, hoursSpent: 8 },
+        { title: "Design new landing page", status: TaskStatus.DONE, priority: TaskPriority.HIGH, assignee: 0, hoursSpent: 8 }, // DONE
         { title: "Implement user authentication", status: TaskStatus.DONE, priority: TaskPriority.HIGH, assignee: 2, hoursSpent: 12 },
         { title: "Create API documentation", status: TaskStatus.WORKING, priority: TaskPriority.MEDIUM, assignee: 3, hoursSpent: 5 },
         { title: "Fix mobile responsiveness", status: TaskStatus.WORKING, priority: TaskPriority.HIGH, assignee: 1, hoursSpent: 6 },
         { title: "Optimize database queries", status: TaskStatus.TODO, priority: TaskPriority.MEDIUM, assignee: 3, hoursSpent: 0 },
         { title: "Write unit tests", status: TaskStatus.TODO, priority: TaskPriority.LOW, assignee: 4, hoursSpent: 0 },
         { title: "Update dependencies", status: TaskStatus.STUCK, priority: TaskPriority.LOW, assignee: 2, hoursSpent: 3 },
-        { title: "Refactor payment module", status: TaskStatus.DONE, priority: TaskPriority.HIGH, assignee: 0, hoursSpent: 15 },
-        { title: "Setup CI/CD pipeline", status: TaskStatus.DONE, priority: TaskPriority.MEDIUM, assignee: 3, hoursSpent: 10 },
+        { title: "Refactor payment module", status: TaskStatus.WORKING, priority: TaskPriority.HIGH, assignee: 0, hoursSpent: 15 }, // WORKING (Overdue)
+        { title: "Setup CI/CD pipeline", status: TaskStatus.TODO, priority: TaskPriority.MEDIUM, assignee: 0, hoursSpent: 10 }, // TODO (Due Today)
         { title: "Design email templates", status: TaskStatus.WORKING, priority: TaskPriority.MEDIUM, assignee: 1, hoursSpent: 4 },
     ];
 
     const tasks = [];
     for (let i = 0; i < taskData.length; i++) {
         const data = taskData[i];
-        const daysOffset = i - 5; // Mix of past and future dates
+        let daysOffset = i - 5; // Default mix
+
+        // Specific adjustments for the default employee reminders
+        if (i === 7) daysOffset = -2; // Task 7: Overdue
+        if (i === 8) daysOffset = 0;  // Task 8: Due Today
+
         const dueDate = new Date();
         dueDate.setDate(dueDate.getDate() + daysOffset);
 

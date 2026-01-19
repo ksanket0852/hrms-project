@@ -146,21 +146,27 @@ export default function ManagerDashboard() {
     useEffect(() => {
         async function fetchDashboard() {
             // Simulate a slight delay to allow the skeleton screen to be visible
-            await new Promise(resolve => setTimeout(resolve, 1000)); 
-            
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
             try {
+                console.log("Fetching Manager Dashboard from:", `${API_BASE_URL}/employees/dashboard`);
                 const res = await fetch(`${API_BASE_URL}/employees/dashboard`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`, // adjust if using cookies
                     },
                 });
-                if (!res.ok) throw new Error("Failed to fetch dashboard data");
+                console.log("Manager Dashboard Response Status:", res.status);
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    console.error("Manager Dashboard Fetch Failed:", errorText);
+                    throw new Error("Failed to fetch dashboard data");
+                }
                 const data = await res.json();
-                
+
                 // *** Using dummy data structure if the fetch is unsuccessful for component display, 
                 //     you should remove this once your API is fully stable. ***
                 if (!data || !data.weeklyData || !data.performanceData) {
-                     setDashboardData({
+                    setDashboardData({
                         totalEmployees: 45,
                         activeEmployees: 40,
                         totalTasks: 120,
@@ -176,7 +182,7 @@ export default function ManagerDashboard() {
                 } else {
                     setDashboardData(data);
                 }
-                
+
                 setLoading(false);
             } catch (error) {
                 console.error(error);
@@ -189,7 +195,7 @@ export default function ManagerDashboard() {
     if (loading) {
         return <SkeletonManagerDashboard PRIMARY_COLOR={PRIMARY_COLOR} />;
     }
-    
+
     // Error state (remains the same)
     if (!dashboardData) return <Layout>
         <div className="flex items-center justify-center h-[calc(100vh-80px)] p-6">
@@ -199,8 +205,8 @@ export default function ManagerDashboard() {
                     Data Loading Failed
                 </CardTitle>
                 <CardDescription className="text-red-800 mb-4">
-                    { "We're having trouble loading the dashboard data right now. Please try refreshing the page." }
-                </CardDescription>  
+                    {"We're having trouble loading the dashboard data right now. Please try refreshing the page."}
+                </CardDescription>
                 <Button
                     onClick={() => window.location.reload()}
                     className="gap-2 bg-[#0000cc] hover:bg-[#0000cc]/90 text-white rounded-lg shadow-md"

@@ -17,7 +17,15 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: ["http://localhost:8080", "https://flowbit.dotspeaks.com", "http://194.163.139.103:4001", "http://localhost:5000", "http://localhost:8082"], // your frontend origin
+    origin: [
+      "http://localhost:8080",
+      "http://localhost:8081",
+      "https://flowbit.dotspeaks.com",
+      "http://194.163.139.103:4001",
+      "http://localhost:5000",
+      "http://localhost:8082",
+      "https://hrmspro-frontend-lzx5t3dfx-ksanket0852s-projects.vercel.app"
+    ], // your frontend origin
     credentials: true, // ✅ allows cookies
   })
 );
@@ -43,4 +51,7 @@ app.use("/api/projectManager", ProjectManagerRoutes);
 app.use("/api/reminders", reminderRoutes);
 
 const PORT = Number(process.env.PORT) || 4000;
-app.listen(PORT, () => console.log(`API listening on :${PORT}`));
+const dbHost = process.env.DATABASE_URL?.split("@")[1]?.split(":")[0];
+console.log(`API listening on :${PORT}`);
+console.log(`Database Host: ${dbHost}`);
+app.listen(PORT, () => { });
